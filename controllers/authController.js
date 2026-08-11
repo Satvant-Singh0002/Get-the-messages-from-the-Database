@@ -57,9 +57,13 @@ const login = async(req,res)=>{
             })
         };
         res.status(200).json({
-            message:'user logged successfully'
+            message:'user logged successfully',
+            userId: user.id
+
+
         });
 
+        
     }catch(error){
         res.status(500).json({
             message:'internal server error'
