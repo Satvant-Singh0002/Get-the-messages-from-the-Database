@@ -2,6 +2,7 @@ const db=require('../utils/db-connection');
 const Users=require('../models/Users');
 const bcrypt=require('bcryptjs');
 const { Op } = require('sequelize');
+const jwt=require('jsonwebtoken');
 const signup=async(req,res)=>{
 
     try{
@@ -19,6 +20,7 @@ const signup=async(req,res)=>{
             email,
             password:hashedPassword
         });
+        
         res.status(201).json({
             message:'user created successfully'
         })
@@ -51,19 +53,34 @@ const login = async(req,res)=>{
             })
         }
         const isMatch =await bcrypt.compare(password,user.password);
-        if(!isMatch){
-            return res.status(401).json({
-                message:'invalid credentials'
-            })
-        };
-        res.status(200).json({
-            message:'user logged successfully',
-            userId: user.id
 
+        if(isMatch){
+
+            const token=jwt.sign(
+                {
+                    userId:user.id,
+                    email:user.email
+                },
+                process.env.JWT_SECRET,
+                {
+                    expiresIn:"15m"
+
+                }
+            );
+              res.status(200).json({
+            message:'user logged successfully',
+            token:token,
+            userId:user.id
 
         });
 
-        
+
+        }else{
+            return res.status(401).json({
+                message:'invalid credentials'
+            })
+
+        }
     }catch(error){
         res.status(500).json({
             message:'internal server error'
